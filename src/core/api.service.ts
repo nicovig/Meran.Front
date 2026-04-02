@@ -15,6 +15,10 @@ import type {
   CreatePaymentEventRequestDto,
   PaymentEventDto,
   PaymentsOverviewDto,
+  ApplicationFeatureDto,
+  UpsertApplicationFeaturesRequestDto,
+  SubscriptionDto,
+  CreateSubscriptionRequestDto,
 } from '../models/models';
 
 @Injectable({
@@ -56,6 +60,42 @@ export class ApiService {
   ): Observable<ApplicationUserDto> {
     return this.http.post<ApplicationUserDto>(
       this.url(endpoints.applications.addUser(applicationId)),
+      body,
+    );
+  }
+
+  getApplicationFeatures(applicationId: string): Observable<ApplicationFeatureDto[]> {
+    return this.http.get<ApplicationFeatureDto[]>(
+      this.url(endpoints.applications.features(applicationId)),
+    );
+  }
+
+  upsertApplicationFeatures(
+    applicationId: string,
+    body: UpsertApplicationFeaturesRequestDto,
+  ): Observable<ApplicationFeatureDto[]> {
+    return this.http.put<ApplicationFeatureDto[]>(
+      this.url(endpoints.applications.features(applicationId)),
+      body,
+    );
+  }
+
+  getSubscriptions(
+    applicationId: string,
+    applicationUserId: string,
+  ): Observable<SubscriptionDto[]> {
+    return this.http.get<SubscriptionDto[]>(
+      this.url(endpoints.applications.subscriptions(applicationId, applicationUserId)),
+    );
+  }
+
+  createSubscription(
+    applicationId: string,
+    applicationUserId: string,
+    body: CreateSubscriptionRequestDto,
+  ): Observable<SubscriptionDto> {
+    return this.http.post<SubscriptionDto>(
+      this.url(endpoints.applications.subscriptions(applicationId, applicationUserId)),
       body,
     );
   }

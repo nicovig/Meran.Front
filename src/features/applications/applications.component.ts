@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -10,7 +11,12 @@ import {
   BillingPeriod,
   DataService,
 } from '../../core/data.service';
-import type { CreateApplicationRequestDto, UpdateApplicationRequestDto } from '../../models/models';
+import type {
+  ApplicationFeatureDto,
+  CreateApplicationRequestDto,
+  UpdateApplicationRequestDto,
+  UpsertApplicationFeatureRequestDto,
+} from '../../models/models';
 
 interface ApplicationItem extends Application {
   usersCount: number;
@@ -19,7 +25,7 @@ interface ApplicationItem extends Application {
 @Component({
   selector: 'app-applications',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: 'applications.component.html',
 })
 export class ApplicationsComponent implements OnInit {
@@ -58,9 +64,26 @@ export class ApplicationsComponent implements OnInit {
   editedId: string | null = null;
 
   mode: 'list' | 'create' | 'edit' = 'list';
+  activeSubscriptionTab: 'plans' | 'features' = 'plans';
+  featureItems: UpsertApplicationFeatureRequestDto[] = [];
+  featuresLoading = false;
+  featuresSaving = false;
 
   get plansControls() {
     return this.plansArray.controls;
+  }
+
+  get featurePlanOptions(): { id: string; label: string }[] {
+    if (!this.editedId) {
+      return [];
+    }
+    const app = this.applications.find((a) => a.id === this.editedId);
+    if (!app) {
+      return [];
+    }
+    return app.plans
+      .filter((p) => !!p.id)
+      .map((p) => ({ id: p.id as string, label: p.name || (p.id as string) }));
   }
 
   get sortedApplications(): ApplicationItem[] {
@@ -159,6 +182,8 @@ export class ApplicationsComponent implements OnInit {
       oneShotPrice: null,
     });
     this.plansArray.clear();
+    this.activeSubscriptionTab = 'plans';
+    this.featureItems = [];
     this.showForm = true;
   }
 
@@ -181,6 +206,8 @@ export class ApplicationsComponent implements OnInit {
     });
 
     this.plansArray.clear();
+    this.activeSubscriptionTab = 'plans';
+    this.featureItems = [];
 
     if (app.format === 'subscription') {
       app.plans.forEach((plan) => {
@@ -192,6 +219,7 @@ export class ApplicationsComponent implements OnInit {
         });
         this.plansArray.push(group);
       });
+      this.loadFeatures(id);
     }
 
     this.showForm = true;
@@ -228,6 +256,52 @@ export class ApplicationsComponent implements OnInit {
 
   removePlan(index: number): void {
     this.plansArray.removeAt(index);
+  }
+
+  addFeature(): void {
+    const firstPlanId = this.featurePlanOptions[0]?.id ?? '';
+    this.featureItems.push({
+      key: '',
+      type: 'string',
+      planValues: firstPlanId ? [{ applicationPlanId: firstPlanId, value: '' }] : [],
+    });
+  }
+
+  removeFeature(index: number): void {
+    this.featureItems.splice(index, 1);
+  }
+
+  addFeaturePlanValue(featureIndex: number): void {
+    const firstPlanId = this.featurePlanOptions[0]?.id ?? '';
+    if (!firstPlanId) {
+      return;
+    }
+    this.featureItems[featureIndex].planValues.push({
+      applicationPlanId: firstPlanId,
+      value: '',
+    });
+  }
+
+  removeFeaturePlanValue(featureIndex: number, planValueIndex: number): void {
+    this.featureItems[featureIndex].planValues.splice(planValueIndex, 1);
+  }
+
+  saveFeatures(): void {
+    if (!this.editedId || this.featuresSaving) {
+      return;
+    }
+    this.featuresSaving = true;
+    this.api
+      .upsertApplicationFeatures(this.editedId, { features: this.featureItems })
+      .subscribe({
+        next: (items) => {
+          this.featureItems = items.map((f) => this.mapFeatureDto(f));
+          this.featuresSaving = false;
+        },
+        error: () => {
+          this.featuresSaving = false;
+        },
+      });
   }
 
   onSubmit(): void {
@@ -311,6 +385,31 @@ export class ApplicationsComponent implements OnInit {
         void this.router.navigate(['applications']);
       },
     });
+  }
+
+  private loadFeatures(applicationId: string): void {
+    this.featuresLoading = true;
+    this.api.getApplicationFeatures(applicationId).subscribe({
+      next: (items) => {
+        this.featureItems = items.map((f) => this.mapFeatureDto(f));
+        this.featuresLoading = false;
+      },
+      error: () => {
+        this.featureItems = [];
+        this.featuresLoading = false;
+      },
+    });
+  }
+
+  private mapFeatureDto(dto: ApplicationFeatureDto): UpsertApplicationFeatureRequestDto {
+    return {
+      key: dto.key,
+      type: dto.type,
+      planValues: dto.planValues.map((p) => ({
+        applicationPlanId: p.applicationPlanId,
+        value: p.value,
+      })),
+    };
   }
 }
 

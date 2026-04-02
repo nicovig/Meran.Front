@@ -63,6 +63,13 @@ export const routes: Routes = [
               import('../features/users/users.component').then((m) => m.UsersComponent),
           },
           {
+            path: 'applications/:applicationId/users/:userId',
+            loadComponent: () =>
+              import('../features/user-subscriptions/user-subscriptions.component').then(
+                (m) => m.UserSubscriptionsComponent,
+              ),
+          },
+          {
             path: 'applications/:id',
             loadComponent: () =>
               import('../features/users/users.component').then((m) => m.UsersComponent),

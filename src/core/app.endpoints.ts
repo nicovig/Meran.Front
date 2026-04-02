@@ -3,6 +3,9 @@ export const endpoints = {
     list: '/api/Applications',
     byId: (id: string) => `/api/Applications/${id}`,
     addUser: (applicationId: string) => `/api/Applications/${applicationId}/users`,
+    features: (applicationId: string) => `/api/Applications/${applicationId}/features`,
+    subscriptions: (applicationId: string, applicationUserId: string) =>
+      `/api/Applications/${applicationId}/users/${applicationUserId}/subscriptions`,
   },
   auth: {
     login: '/api/Auth/login',

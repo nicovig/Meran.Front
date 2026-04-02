@@ -7,6 +7,7 @@ export type ApplicationFormat = 'free' | 'oneShot' | 'subscription';
 export type BillingPeriod = 'monthly' | 'quarterly' | 'semiannual' | 'annual' | 'biennial';
 
 export interface ApplicationPlan {
+  id?: string;
   name: string;
   description: string;
   billingPeriod: BillingPeriod;
@@ -70,6 +71,7 @@ export class DataService {
       oneShotPrice: app.oneShotPrice ?? null,
       plans:
         app.plans?.map((plan) => ({
+          id: plan.id,
           name: plan.name ?? '',
           description: plan.description ?? '',
           billingPeriod: (plan.billingPeriod as BillingPeriod) ?? 'monthly',

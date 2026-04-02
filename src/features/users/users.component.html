@@ -148,6 +148,7 @@
             <th class="px-3 py-2">Créé le</th>
             <th class="px-3 py-2">GUID</th>
             <th class="px-3 py-2">Statut</th>
+            <th class="px-3 py-2 text-right">Abonnements</th>
           </tr>
         </thead>
         <tbody>
@@ -189,6 +190,15 @@
               >
                 {{ user.active ? 'Actif' : 'Désactivé' }}
               </button>
+            </td>
+            <td class="px-3 py-2 align-middle text-right">
+              <a
+                *ngIf="currentApplicationId"
+                [routerLink]="['/users', 'applications', currentApplicationId, 'users', user.id]"
+                class="text-[11px] font-medium text-sky-600 hover:text-sky-500"
+              >
+                Voir
+              </a>
             </td>
 
           </tr>

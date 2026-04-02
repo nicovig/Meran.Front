@@ -12,14 +12,16 @@
         </p>
       </div>
 
-      <button
-        *ngIf="mode !== 'edit'"
-        type="button"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sky-500 text-sm font-medium text-white shadow-md shadow-sky-200 hover:bg-sky-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100"
-        (click)="toggleCreate()"
-      >
-        +
-      </button>
+      <div class="flex items-center gap-3">
+        <button
+          *ngIf="mode !== 'edit'"
+          type="button"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sky-500 text-sm font-medium text-white shadow-md shadow-sky-200 hover:bg-sky-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100"
+          (click)="toggleCreate()"
+        >
+          +
+        </button>
+      </div>
     </header>
   </section>
 
@@ -96,6 +98,34 @@
         class="space-y-3 md:col-span-4"
         *ngIf="form.get('format')?.value === 'subscription'"
       >
+        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <button
+            type="button"
+            class="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+            [ngClass]="
+              activeSubscriptionTab === 'plans'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            "
+            (click)="activeSubscriptionTab = 'plans'"
+          >
+            Formules d’abonnement
+          </button>
+          <button
+            type="button"
+            class="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+            [ngClass]="
+              activeSubscriptionTab === 'features'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            "
+            (click)="activeSubscriptionTab = 'features'"
+          >
+            Fonctionnalités
+          </button>
+        </div>
+
+        <div *ngIf="activeSubscriptionTab === 'plans'" class="space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-slate-800">
             Formules d’abonnement
@@ -185,6 +215,108 @@
               </button>
             </div>
           </div>
+        </div>
+        </div>
+
+        <div *ngIf="activeSubscriptionTab === 'features'" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-slate-800">
+              Fonctionnalités
+            </span>
+            <button
+              type="button"
+              class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              [disabled]="mode !== 'edit' || !editedId"
+              (click)="addFeature()"
+            >
+              + Ajouter une fonctionnalité
+            </button>
+          </div>
+
+          <p *ngIf="featuresLoading" class="text-xs text-slate-500">Chargement…</p>
+          <div *ngFor="let feature of featureItems; index as fi" class="rounded-2xl border border-slate-200 bg-slate-50/60 p-3 space-y-3">
+            <div class="grid gap-3 md:grid-cols-3">
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-slate-700">Clé</label>
+                <input
+                  type="text"
+                  [(ngModel)]="feature.key"
+                  [ngModelOptions]="{ standalone: true }"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                />
+              </div>
+              <div class="space-y-1">
+                <label class="block text-xs font-medium text-slate-700">Type</label>
+                <input
+                  type="text"
+                  [(ngModel)]="feature.type"
+                  [ngModelOptions]="{ standalone: true }"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                />
+              </div>
+              <div class="flex items-end justify-end">
+                <button
+                  type="button"
+                  class="inline-flex items-center rounded-lg border border-rose-100 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
+                  (click)="removeFeature(fi)"
+                >
+                  Supprimer
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div *ngFor="let pv of feature.planValues; index as pi" class="grid gap-2 md:grid-cols-[1fr_2fr_auto]">
+                <select
+                  [(ngModel)]="pv.applicationPlanId"
+                  [ngModelOptions]="{ standalone: true }"
+                  class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                >
+                  <option *ngFor="let option of featurePlanOptions" [value]="option.id">
+                    {{ option.label }}
+                  </option>
+                </select>
+                <input
+                  type="text"
+                  [(ngModel)]="pv.value"
+                  [ngModelOptions]="{ standalone: true }"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                  placeholder="Valeur"
+                />
+                <button
+                  type="button"
+                  class="inline-flex items-center rounded-lg border border-rose-100 bg-rose-50 px-2 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
+                  (click)="removeFeaturePlanValue(fi, pi)"
+                >
+                  -
+                </button>
+              </div>
+              <button
+                type="button"
+                class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                (click)="addFeaturePlanValue(fi)"
+              >
+                + Ajouter une valeur plan
+              </button>
+            </div>
+          </div>
+
+          <button
+            *ngIf="mode === 'edit' && editedId && featureItems.length > 0"
+            type="button"
+            class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            [disabled]="featuresSaving"
+            (click)="saveFeatures()"
+          >
+            {{ featuresSaving ? 'Enregistrement…' : 'Enregistrer les fonctionnalités' }}
+          </button>
+
+          <p *ngIf="mode !== 'edit'" class="text-xs text-amber-700">
+            Enregistre d’abord l’application pour pouvoir ajouter des fonctionnalités.
+          </p>
+          <p *ngIf="mode === 'edit' && featurePlanOptions.length === 0" class="text-xs text-amber-700">
+            Aucun plan avec identifiant trouvé pour cette application.
+          </p>
         </div>
       </div>
 

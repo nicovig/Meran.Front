@@ -1,0 +1,148 @@
+<div class="w-full space-y-8">
+  <section
+    class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md shadow-slate-100 space-y-4"
+  >
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a
+          [routerLink]="['/users', 'applications', applicationId]"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+        >
+          ←
+        </a>
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+            Abonnements
+          </h1>
+          <p class="mt-1 text-sm text-slate-500">
+            {{ applicationName }} — {{ userLabel }}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    @if (planOptions.length === 0) {
+      <p class="text-sm text-amber-700">
+        Aucun plan avec identifiant pour cette application. Ouvre les applications depuis le
+        dashboard puis reviens ici.
+      </p>
+    }
+
+    @if (errorMessage) {
+      <p class="text-sm text-rose-600">{{ errorMessage }}</p>
+    }
+    @if (formError) {
+      <p class="text-sm text-rose-600">{{ formError }}</p>
+    }
+
+    @if (loading) {
+      <p class="text-sm text-slate-500">Chargement…</p>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm text-slate-700">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs text-slate-500">
+              <th class="px-3 py-2">Statut</th>
+              <th class="px-3 py-2">Début</th>
+              <th class="px-3 py-2">Fin période</th>
+              <th class="px-3 py-2">Fin essai</th>
+              <th class="px-3 py-2">Plan ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of subscriptions; track s.id) {
+              <tr class="border-b border-slate-100">
+                <td class="px-3 py-2">{{ s.status }}</td>
+                <td class="px-3 py-2 text-xs">{{ s.startedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td class="px-3 py-2 text-xs">{{ s.currentPeriodEnd | date: 'dd/MM/yyyy' }}</td>
+                <td class="px-3 py-2 text-xs">
+                  @if (s.trialEndAt) {
+                    {{ s.trialEndAt | date: 'dd/MM/yyyy' }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="px-3 py-2 font-mono text-[11px] text-slate-500">{{ s.applicationPlanId }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="px-3 py-4 text-sm text-slate-500" colspan="5">
+                  Aucun abonnement pour cet utilisateur.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section
+    class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md shadow-slate-100 space-y-4"
+  >
+    <h2 class="text-sm font-semibold text-slate-900">Nouvel abonnement</h2>
+    <form class="grid gap-4 md:grid-cols-2" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="space-y-1 md:col-span-2">
+        <label class="block text-xs font-medium text-slate-700">Formule</label>
+        <select
+          formControlName="applicationPlanId"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+        >
+          <option value="" disabled>Choisir un plan</option>
+          @for (p of planOptions; track p.id) {
+            <option [value]="p.id">{{ p.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-slate-700">Statut</label>
+        <input
+          type="text"
+          formControlName="status"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-slate-700">Début</label>
+        <input
+          type="datetime-local"
+          formControlName="startedAt"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-slate-700">Fin (optionnel)</label>
+        <input
+          type="datetime-local"
+          formControlName="endedAt"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-slate-700">Fin période courante</label>
+        <input
+          type="datetime-local"
+          formControlName="currentPeriodEnd"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-slate-700">Fin essai (optionnel)</label>
+        <input
+          type="datetime-local"
+          formControlName="trialEndAt"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+        />
+      </div>
+      <div class="md:col-span-2 flex justify-end">
+        <button
+          type="submit"
+          class="inline-flex items-center rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-sky-400 disabled:opacity-60"
+          [disabled]="form.invalid || saving || planOptions.length === 0"
+        >
+          {{ saving ? 'Création…' : 'Créer l’abonnement' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

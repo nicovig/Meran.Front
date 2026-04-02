@@ -100,6 +100,76 @@
       </div>
     </div>
   </section>
+
+  <section
+    class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md shadow-slate-100 space-y-4"
+  >
+    <h2 class="text-sm font-semibold text-slate-900">Paiements passés</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-left text-sm text-slate-700">
+        <thead>
+          <tr class="border-b border-slate-200 text-xs text-slate-500">
+            <th class="px-3 py-2">Date</th>
+            <th class="px-3 py-2">Montant</th>
+            <th class="px-3 py-2">Statut</th>
+            <th class="px-3 py-2">Type</th>
+            <th class="px-3 py-2">Abonnement</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of vm.pastPayments; track p.id) {
+            <tr class="border-b border-slate-100">
+              <td class="px-3 py-2 text-xs">{{ p.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="px-3 py-2">
+                {{ p.amount | number: '1.2-2' }} {{ p.currency }}
+              </td>
+              <td class="px-3 py-2 text-xs">{{ p.status }}</td>
+              <td class="px-3 py-2 text-xs">{{ p.eventType || p.type || '—' }}</td>
+              <td class="px-3 py-2 font-mono text-[11px] text-slate-500">{{ p.subscriptionId }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="px-3 py-4 text-sm text-slate-500" colspan="5">Aucun paiement enregistré.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section
+    class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md shadow-slate-100 space-y-4"
+  >
+    <h2 class="text-sm font-semibold text-slate-900">Paiements à venir</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-left text-sm text-slate-700">
+        <thead>
+          <tr class="border-b border-slate-200 text-xs text-slate-500">
+            <th class="px-3 py-2">Échéance</th>
+            <th class="px-3 py-2">Montant</th>
+            <th class="px-3 py-2">Plan</th>
+            <th class="px-3 py-2">Abonnement</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of vm.upcomingPayments; track u.subscriptionId + u.nextPaymentDueAt) {
+            <tr class="border-b border-slate-100">
+              <td class="px-3 py-2 text-xs">{{ u.nextPaymentDueAt | date: 'dd/MM/yyyy' }}</td>
+              <td class="px-3 py-2">
+                {{ u.expectedAmount | number: '1.2-2' }} {{ u.currency || vm.currency || '€' }}
+              </td>
+              <td class="px-3 py-2 text-xs">{{ u.plan || '—' }}</td>
+              <td class="px-3 py-2 font-mono text-[11px] text-slate-500">{{ u.subscriptionId }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="px-3 py-4 text-sm text-slate-500" colspan="4">Aucun paiement planifié.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
   }
   }
 </div>
